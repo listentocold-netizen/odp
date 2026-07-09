@@ -1,3 +1,15 @@
+#!/usr/bin/env python
+# -*- coding:utf-8 -*-
+# @FileName  : logging_utils.py
+# @Project   : ODPlatform
+# @Function  : 高度可配置的日志工具,创建独立日志文件 + 彩色控制台输出
+#
+# 设计哲学:
+#   - 业务模块: 顶部一行 logger = logging.getLogger(__name__), 不配 handler
+#   - 本模块: 提供 get_logger(), 把 handler 挂到根 logger "od_platform" 上
+#   - CLI 入口: 调用一次 get_logger() 完成 handler 装配,
+#               之后所有 getLogger(__name__) 通过冒泡机制自动继承
+
 import logging
 import sys
 import platform
@@ -5,7 +17,6 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional
 from colorlog import ColoredFormatter
-
 
 
 # 项目根 logger 名 = 顶层 Python 包名
@@ -44,7 +55,6 @@ def get_logger(
 
     logger.setLevel(log_level)
     logger.propagate = False  # 根 logger 不再向上冒泡(避免与 Python 默认 root 重复输出)
-    
 
     # ============================================================
     # 2. 准备日志目录

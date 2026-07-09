@@ -14,7 +14,12 @@ authors = [{ name = "XiaoLiang", email = 'sx12101184@qq.com'}]
 keywords = ["object-detection", "yolo", "deep-learning", "ml-platform"]
 dependencies = [
     "colorlog>=6.10.1",      # 日志彩色(③日志工具篇用过)
+    "matplotlib>=3.8.0",     # 绘图
+    "matplotx>=0.3.10",      # 绘图样式
+    "numpy>=1.26.0",         # 数值处理
     "psutil>=7.2.2",        # 系统信息
+    "pydantic>=2.0.0",       # 运行配置模型
+    "PyYAML>=6.0.1",         # YAML 读写
     "torch>=2.1.1",         # 深度学习框架
     "ultralytics>=8.4.82",   # YOLO
 ]
@@ -29,6 +34,13 @@ dev = [
 
 [project.scripts]           # 命令行入口:让 pip install 后能敲 odp-transform 等命令
 odp-init = 'od_platform.cli.init_project:initialize_project'
+odp-reset = 'od_platform.cli.reset_project:main'
+odp-transform = 'od_platform.cli.transform_data:main'
+odp-validate = 'od_platform.cli.validate_data:main'
+odp-gen-config = "od_platform.runtime_config.generator:main"
+odp-train = "od_platform.cli.model_train:main"
+odp-infer = "od_platform.cli.model_infer:main"
+
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/od_platform"]

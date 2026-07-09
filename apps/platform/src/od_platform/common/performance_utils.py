@@ -24,7 +24,7 @@ def time_it(
         - None      : 用被装饰函数的 __name__
         - str       : 固定显示名
         - callable  : 一个接收"被装饰函数运行期实参"的函数,返回显示名
-                      用于每次调用名字不同的场景
+                    用于每次调用名字不同的场景
 
     Examples:
         @time_it()

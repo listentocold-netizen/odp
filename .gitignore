@@ -81,3 +81,14 @@ temp/
 *.pkl
 *.h5
 *.npz
+
+# ============================================================
+# Model weights / export artifacts
+# ============================================================
+*.pt
+*.onnx
+*.engine
+
+# Temporary local test images
+/fbf*.jpg
+apps/platform/src/od_platform/tests/**/LXGWWenKai-Bold.ttf

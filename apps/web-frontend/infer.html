@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TN5000 超声图像检测</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <main class="shell">
+    <section class="workspace">
+      <div class="topbar">
+        <div>
+          <p class="eyebrow">ODPlatform · TN5000</p>
+          <h1>超声图像检测</h1>
+        </div>
+        <div id="status" class="status">模型状态检查中</div>
+      </div>
+
+      <div class="grid">
+        <section class="panel uploader">
+          <h2>上传图片</h2>
+          <label class="dropzone" for="imageInput">
+            <input id="imageInput" type="file" accept=".jpg,.jpeg,.png,.bmp,image/jpeg,image/png,image/bmp">
+            <span class="drop-title">选择一张超声图片</span>
+            <span class="drop-subtitle">支持 JPG、PNG、BMP</span>
+          </label>
+          <button id="inferBtn" type="button" disabled>开始检测</button>
+          <p id="message" class="message"></p>
+        </section>
+
+        <section class="panel preview">
+          <div class="panel-head">
+            <h2>原图</h2>
+          </div>
+          <div class="image-box">
+            <img id="originalPreview" alt="">
+            <span id="originalEmpty">等待上传</span>
+          </div>
+        </section>
+
+        <section class="panel result">
+          <div class="panel-head">
+            <h2>结果图</h2>
+            <span id="elapsed" class="metric"></span>
+          </div>
+          <div class="image-box">
+            <img id="resultImage" alt="">
+            <span id="resultEmpty">等待推理</span>
+          </div>
+        </section>
+
+        <section class="panel detections">
+          <div class="panel-head">
+            <h2>检测列表</h2>
+            <span id="count" class="metric">0 项</span>
+          </div>
+          <div id="detectionList" class="list empty">暂无检测结果</div>
+        </section>
+      </div>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
+

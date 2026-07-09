@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ODPlatform · TN5000 五人分工与改进路线</title>
+  <style>
+    :root {
+      --bg: #f5f7f8;
+      --panel: #ffffff;
+      --panel-soft: #eef4f5;
+      --line: #d9e3e7;
+      --ink: #16252d;
+      --text: #33464f;
+      --muted: #6e8088;
+      --cyan: #0d7d99;
+      --green: #1f9d63;
+      --violet: #5358d4;
+      --rose: #c64b7a;
+      --amber: #b87d18;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", Arial, sans-serif;
+      line-height: 1.75;
+      color: var(--text);
+      background:
+        linear-gradient(rgba(13, 125, 153, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(13, 125, 153, 0.035) 1px, transparent 1px),
+        var(--bg);
+      background-size: 44px 44px;
+    }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    header {
+      padding: 64px 0 34px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 20px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 0 4px rgba(13, 125, 153, 0.14);
+    }
+
+    h1, h2, h3 {
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      margin-bottom: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    h1 span {
+      color: var(--cyan);
+    }
+
+    .lead {
+      max-width: 820px;
+      color: var(--muted);
+      font-size: 1.08rem;
+      margin-bottom: 10px;
+    }
+
+    .lead b {
+      color: var(--ink);
+    }
+
+    section {
+      padding: 34px 0;
+    }
+
+    .section-head {
+      margin-bottom: 20px;
+    }
+
+    .tag {
+      color: var(--cyan);
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .section-head h2 {
+      font-size: 1.8rem;
+      margin-bottom: 8px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 10px 28px rgba(22, 37, 45, 0.055);
+    }
+
+    .relay {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 26px;
+    }
+
+    .relay-item {
+      min-height: 116px;
+      border-radius: 13px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+    }
+
+    .relay-item .num {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .relay-item h3 {
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
+    .relay-item p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .cyan { border-color: rgba(13, 125, 153, 0.36); }
+    .green { border-color: rgba(31, 157, 99, 0.36); }
+    .violet { border-color: rgba(83, 88, 212, 0.36); }
+    .rose { border-color: rgba(198, 75, 122, 0.36); }
+    .amber { border-color: rgba(184, 125, 24, 0.42); }
+
+    .role {
+      margin-bottom: 22px;
+      overflow: hidden;
+      padding: 0;
+    }
+
+    .role-top {
+      position: relative;
+      padding: 22px 26px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .role-no {
+      position: absolute;
+      top: 12px;
+      right: 22px;
+      font-size: 2.6rem;
+      font-weight: 900;
+      opacity: 0.15;
+      color: var(--ink);
+    }
+
+    .role-name {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .role-en {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .role-body {
+      padding: 24px 26px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+
+    .block h4 {
+      color: var(--ink);
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    li {
+      position: relative;
+      padding-left: 18px;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    li::before {
+      content: ">";
+      position: absolute;
+      left: 0;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 4px 9px;
+      background: var(--panel-soft);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .handoff {
+      grid-column: 1 / -1;
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 15px 17px;
+      font-size: 14px;
+    }
+
+    .handoff b {
+      color: var(--ink);
+    }
+
+    .note {
+      border-left: 4px solid var(--amber);
+      background: rgba(184, 125, 24, 0.08);
+      border-radius: 0 12px 12px 0;
+      padding: 18px 20px;
+      margin-top: 18px;
+      color: var(--text);
+    }
+
+    .note b {
+      color: var(--ink);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 12px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 13px 14px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    th {
+      color: var(--ink);
+      background: var(--panel-soft);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    code {
+      font-family: Consolas, "JetBrains Mono", monospace;
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 1px 6px;
+      color: var(--ink);
+    }
+
+    footer {
+      padding: 34px 0 48px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+    }
+
+    @media (max-width: 900px) {
+      .relay {
+        grid-template-columns: 1fr;
+      }
+
+      .role-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      .card, .relay-item {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+
+      section {
+        padding: 18px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="badge"><span class="dot"></span> ODPlatform · TN5000 · 五人岗位分工</div>
+      <h1>基于 HTML 岗位体系的<br><span>TN5000 项目分工与改进路线</span></h1>
+      <p class="lead">
+        本文沿用原 HTML 中的五个真实岗位：<b>数据工程师、算法工程师、推理工程师、应用工程师、架构师 / 技术负责人</b>。
+        与原遥感/实时检测场景不同，TN5000 是医学超声图像数据集，后续应用形态应从摄像头推理调整为网页端上传图片推理。
+      </p>
+      <p class="lead">
+        总体接力链：<b>数据 → 算法 → 推理 → 应用</b>，第五人作为架构师在底层托底，负责集成、规范、公共工具和交付。
+      </p>
+
+      <div class="relay">
+        <div class="relay-item cyan">
+          <div class="num">01</div>
+          <h3>数据工程师</h3>
+          <p>TN5000 整理、转换、划分、校验。</p>
+        </div>
+        <div class="relay-item green">
+          <div class="num">02</div>
+          <h3>算法工程师</h3>
+          <p>YOLO 训练、调参、评估、模型对照。</p>
+        </div>
+        <div class="relay-item violet">
+          <div class="num">03</div>
+          <h3>推理工程师</h3>
+          <p>best.pt 加载、单图推理、结果封装。</p>
+        </div>
+        <div class="relay-item rose">
+          <div class="num">04</div>
+          <h3>应用工程师</h3>
+          <p>Web 上传图片页面、结果展示。</p>
+        </div>
+        <div class="relay-item amber">
+          <div class="num">05</div>
+          <h3>架构师 / Lead</h3>
+          <p>架构、common、接口协调、文档交付。</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="tag">Mapping</div>
+        <h2>岗位对应关系</h2>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>HTML 岗位</th>
+            <th>本项目对应</th>
+            <th>TN5000 场景下的调整</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>① 数据工程师</td>
+            <td>TN5000 数据集负责人</td>
+            <td>从通用目标检测数据处理，调整为 TN5000 官方划分、类别分布、标签质量检查。</td>
+          </tr>
+          <tr>
+            <td>② 算法工程师</td>
+            <td>训练与评估负责人</td>
+            <td>从单纯跑通训练，提升为 test 集评估、VOC mAP、模型对照实验。</td>
+          </tr>
+          <tr>
+            <td>③ 推理工程师</td>
+            <td>单图推理服务负责人</td>
+            <td>从摄像头/视频流推理，调整为医学超声图片上传后的单图推理。</td>
+          </tr>
+          <tr>
+            <td>④ 应用工程师</td>
+            <td>Web 应用与接口负责人</td>
+            <td>从桌面端/实时可视化，调整为网页上传图片、显示结果图和检测信息。</td>
+          </tr>
+          <tr>
+            <td>⑤ 架构师 / 技术负责人</td>
+            <td>工程集成与交付负责人</td>
+            <td>除维护 common 和代码规范外，还负责把 _study 内核与 Web 推理页面整合起来。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="tag">Roles</div>
+        <h2>五人具体职责与改进内容</h2>
+      </div>
+
+      <article class="card role cyan">
+        <div class="role-top" style="background: linear-gradient(135deg, rgba(13,125,153,.08), transparent);">
+          <div class="role-no">01</div>
+          <div class="role-name">数据工程师</div>
+          <div class="role-en">Data Engineer · TN5000 数据守门人</div>
+        </div>
+        <div class="role-body">
+          <div class="block">
+            <h4>主要负责</h4>
+            <ul>
+              <li>整理 TN5000 原始图像和标注文件。</li>
+              <li>将 TN5000 转换为 YOLO 可训练格式。</li>
+              <li>生成和维护 <code>TN5000.yaml</code>。</li>
+              <li>检查图片、标签、类别编号、坐标范围是否合法。</li>
+              <li>输出数据质量报告和类别分布统计。</li>
+            </ul>
+          </div>
+          <div class="block">
+            <h4>需要改进</h4>
+            <ul>
+              <li>增加官方划分支持，读取 <code>VOC2007/ImageSets/Main/train.txt</code>、<code>val.txt</code>、<code>test.txt</code>。</li>
+              <li>实现 <code>official_split</code> 或 <code>voc_imageset</code> 划分策略。</li>
+              <li>增加 class 0 / class 1 类别不平衡统计。</li>
+              <li>补充分层划分策略，保证 train / val / test 类别比例接近。</li>
+              <li>检查空标签、无标签图片、越界框、类别编号错误。</li>
+            </ul>
+          </div>
+          <div class="handoff">
+            <b>交付给算法工程师：</b>干净的 TN5000 数据集、YOLO 标签、<code>TN5000.yaml</code>、数据质量报告、类别分布统计。
+          </div>
+        </div>
+      </article>
+
+      <article class="card role green">
+        <div class="role-top" style="background: linear-gradient(135deg, rgba(31,157,99,.08), transparent);">
+          <div class="role-no">02</div>
+          <div class="role-name">算法工程师</div>
+          <div class="role-en">Algorithm Engineer · 训练、调参和评估负责人</div>
+        </div>
+        <div class="role-body">
+          <div class="block">
+            <h4>主要负责</h4>
+            <ul>
+              <li>使用 TN5000 训练 YOLO 模型。</li>
+              <li>维护训练配置，包括模型、输入尺寸、batch、epoch、优化器。</li>
+              <li>进行 YOLO11n / YOLO11s / YOLO11m 等模型对照实验。</li>
+              <li>记录 mAP、Precision、Recall、loss 曲线和 best epoch。</li>
+              <li>选择最终交付给推理工程师的 <code>best.pt</code>。</li>
+            </ul>
+          </div>
+          <div class="block">
+            <h4>需要改进</h4>
+            <ul>
+              <li>训练 CLI 增加 <code>--patience</code>、<code>--cos-lr</code>、<code>--close-mosaic</code>、<code>--amp</code>、<code>--cache</code>。</li>
+              <li>训练完成后补充 test 集最终评估，避免只报 val 指标。</li>
+              <li>补充 Pascal VOC 11-point mAP，便于对齐 TN5000 官方 benchmark。</li>
+              <li>采用医学轻增强：降低 HSV，谨慎使用 mosaic。</li>
+              <li>单独报告 class 0 和 class 1 的 AP、Recall。</li>
+            </ul>
+          </div>
+          <div class="handoff">
+            <b>交付给推理工程师：</b>训练好的 <code>best.pt</code>、类别信息、训练配置、test 指标、推荐推理参数。
+          </div>
+        </div>
+      </article>
+
+      <article class="card role violet">
+        <div class="role-top" style="background: linear-gradient(135deg, rgba(83,88,212,.09), transparent);">
+          <div class="role-no">03</div>
+          <div class="role-name">推理工程师</div>
+          <div class="role-en">Inference Engineer · 让模型在网页上传图片后真正跑起来</div>
+        </div>
+        <div class="role-body">
+          <div class="block">
+            <h4>主要负责</h4>
+            <ul>
+              <li>加载算法工程师训练好的 <code>best.pt</code>。</li>
+              <li>封装 TN5000 单张图片推理流程。</li>
+              <li>返回检测框、类别、置信度、推理耗时。</li>
+              <li>生成带标注框的结果图片。</li>
+              <li>为 Web 应用工程师提供稳定 API。</li>
+            </ul>
+          </div>
+          <div class="block">
+            <h4>需要改进</h4>
+            <ul>
+              <li>将原参考项目的摄像头/视频推理调整为单图推理。</li>
+              <li>新增 <code>predict_image(image_path)</code>，返回结果图和 detections。</li>
+              <li>删除或弱化车辆追踪、入场/离场、车牌颜色映射等逻辑。</li>
+              <li>支持 <code>jpg</code>、<code>jpeg</code>、<code>png</code>、<code>bmp</code> 输入。</li>
+              <li>设计清晰 JSON：<code>class_id</code>、<code>class_name</code>、<code>confidence</code>、<code>bbox</code>。</li>
+            </ul>
+          </div>
+          <div class="handoff">
+            <b>交付给应用工程师：</b>可调用的图片推理 API、结果 JSON、标注图路径、错误处理说明。
+          </div>
+        </div>
+      </article>
+
+      <article class="card role rose">
+        <div class="role-top" style="background: linear-gradient(135deg, rgba(198,75,122,.08), transparent);">
+          <div class="role-no">04</div>
+          <div class="role-name">应用工程师</div>
+          <div class="role-en">Web Application Engineer · 把推理服务变成能用的页面</div>
+        </div>
+        <div class="role-body">
+          <div class="block">
+            <h4>主要负责</h4>
+            <ul>
+              <li>制作网页端上传图片页面。</li>
+              <li>调用推理工程师提供的图片推理 API。</li>
+              <li>展示上传图片、推理结果图、检测类别和置信度。</li>
+              <li>处理上传失败、无检测结果、模型未加载等状态。</li>
+              <li>保证最终演示页面清晰、易用，符合医学图像检测场景。</li>
+            </ul>
+          </div>
+          <div class="block">
+            <h4>需要改进</h4>
+            <ul>
+              <li>从桌面端/实时可视化调整为 Web 上传图片应用。</li>
+              <li>不要继续保留停车场、车位、车牌颜色、进出记录等业务文案。</li>
+              <li>新增页面 <code>GET /infer</code>。</li>
+              <li>新增接口调用 <code>POST /api/infer/image</code>。</li>
+              <li>页面展示原图预览、结果图、检测列表、置信度、推理耗时。</li>
+            </ul>
+          </div>
+          <div class="handoff">
+            <b>最终交付：</b>Web 上传图片页面、前端 JS 调用逻辑、结果展示组件、加载和错误提示状态。
+          </div>
+        </div>
+      </article>
+
+      <article class="card role amber">
+        <div class="role-top" style="background: linear-gradient(135deg, rgba(184,125,24,.1), transparent);">
+          <div class="role-no">05</div>
+          <div class="role-name">架构师 / 技术负责人</div>
+          <div class="role-en">Architect / Tech Lead · 把五个人焊成一个系统</div>
+        </div>
+        <div class="role-body">
+          <div class="block">
+            <h4>主要负责</h4>
+            <ul>
+              <li>负责整体项目结构设计。</li>
+              <li>维护公共工具层 <code>common</code>。</li>
+              <li>统一路径、配置、日志、模型目录、结果目录。</li>
+              <li>协调前四个人的接口和交付物。</li>
+              <li>负责 code review、运行说明、最终演示流程和答辩材料。</li>
+            </ul>
+          </div>
+          <div class="block">
+            <h4>需要改进</h4>
+            <ul>
+              <li>明确 <code>ODPlatform_study</code> 是主项目，<code>ODPlatform_1</code> 是参考项目。</li>
+              <li>迁移 Web 上传图片思路，但不要照搬停车场业务。</li>
+              <li>统一上传目录、推理结果目录、模型目录、日志目录。</li>
+              <li>制定接口契约：数据给算法，算法给推理，推理给应用。</li>
+              <li>补充完整运行文档：数据准备、训练、评估、启动 Web、上传图片推理。</li>
+            </ul>
+          </div>
+          <div class="handoff">
+            <b>最终交付：</b>项目整体架构说明、五人分工说明、接口文档、运行说明、代码集成和演示流程。
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="tag">Route</div>
+        <h2>后续推荐技术路线</h2>
+      </div>
+      <div class="card">
+        <ul>
+          <li>先由数据工程师补齐 TN5000 官方划分和数据质量报告。</li>
+          <li>算法工程师基于官方划分训练模型，并补充 test 集和 VOC mAP 评估。</li>
+          <li>推理工程师封装单张医学超声图片推理，不再依赖摄像头。</li>
+          <li>应用工程师制作网页上传图片页面，展示结果图、类别、置信度和推理耗时。</li>
+          <li>架构师统一目录、配置、接口和文档，负责最终集成与答辩表达。</li>
+        </ul>
+        <div class="note">
+          <b>关键判断：</b>TN5000 是医学超声图片数据集，不适合继续沿用摄像头实时推理路线。
+          后续产品形态应是“网页端上传图片 → 后端单图推理 → 返回检测框、类别和置信度”。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      数据工程师 · 算法工程师 · 推理工程师 · 应用工程师 · 架构师 / 技术负责人<br>
+      基于 ODPlatform 的 TN5000 医学图像检测项目分工与改进路线
+    </div>
+  </footer>
+</body>
+</html>
