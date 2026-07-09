@@ -59,6 +59,14 @@ python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 - 返回：结果图 URL、检测列表、TN5000 类别信息、推理参数、耗时、统计信息。
 - 无检测结果时返回 `has_detections=false` 和 `message=未检测到疑似区域`。
 
+`POST /api/infer/folder`
+
+- form-data 字段：`files`
+- 支持一次上传多个 `jpg`、`jpeg`、`png`、`bmp`
+- 单次最多 `200` 张
+- 返回：批量汇总、每张图片的检测结果、每张图片的错误信息
+- 每张图片复用单图推理流程，返回字段与 `POST /api/infer/image` 基本一致
+
 ## 错误码
 
 | 场景 | HTTP 状态 | code |
@@ -70,3 +78,5 @@ python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 | 通用推理失败 | 500 | `INFER_FAILED` |
 | 类别配置不一致 | 409 | `CLASS_CONTRACT_MISMATCH` |
 | 模型加载失败 | 500 | `MODEL_LOAD_FAILED` |
+| 文件夹为空 | 400 | `EMPTY_FOLDER` |
+| 文件数量过多 | 400 | `TOO_MANY_FILES` |

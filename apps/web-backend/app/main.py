@@ -35,6 +35,7 @@ TN5000_INFER_YAML = REPO_ROOT / "infer.yaml"
 TN5000_PIPELINE_YAML = REPO_ROOT / "infer_pipeline_TN.yaml"
 TN5000_AUDIT_CONTRACT = REPO_ROOT / "odp_audit.json"
 PREDICT_PARAM_KEYS = ("conf", "iou", "imgsz", "max_det", "classes")
+MAX_BATCH_FILES = 200
 
 app = FastAPI(title="ODPlatform TN5000 Web Inference")
 app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
@@ -71,15 +72,72 @@ def health() -> dict[str, Any]:
 
 @app.post("/api/infer/image")
 def infer_image(file: UploadFile = File(...)) -> dict[str, Any]:
-    suffix = Path(file.filename or "").suffix.lower()
-    if suffix not in ALLOWED_EXTENSIONS:
+    context = _build_infer_context()
+    upload_path = _save_upload_file(file)
+    image_check = _validate_image_readable(upload_path)
+    if not image_check["ok"]:
         _raise_error(
             400,
-            "UNSUPPORTED_IMAGE_FORMAT",
-            f"不支持的图片格式: {suffix or '(none)'}。请上传 JPG、PNG 或 BMP 图像。",
-            allowed_extensions=sorted(ALLOWED_EXTENSIONS),
+            "IMAGE_UNREADABLE",
+            "图片无法读取，请确认文件没有损坏，且确实是 JPG/PNG/BMP 图像。",
+            image=image_check,
+        )
+    return _run_single_image_infer(file.filename, upload_path, context)
+
+
+@app.post("/api/infer/folder")
+def infer_folder(files: list[UploadFile] = File(...)) -> dict[str, Any]:
+    if not files:
+        _raise_error(400, "EMPTY_FOLDER", "没有收到可检测的图片文件。")
+    if len(files) > MAX_BATCH_FILES:
+        _raise_error(
+            400,
+            "TOO_MANY_FILES",
+            f"单次最多支持 {MAX_BATCH_FILES} 张图片，请拆分文件夹后重试。",
+            max_files=MAX_BATCH_FILES,
+            received=len(files),
         )
 
+    context = _build_infer_context()
+    started = time.perf_counter()
+    items: list[dict[str, Any]] = []
+
+    for file in files:
+        original_name = file.filename or "unknown"
+        suffix = Path(original_name).suffix.lower()
+        if suffix not in ALLOWED_EXTENSIONS:
+            items.append(_file_error(original_name, "UNSUPPORTED_IMAGE_FORMAT", "不支持的图片格式。"))
+            continue
+
+        try:
+            upload_path = _save_upload_file(file)
+            image_check = _validate_image_readable(upload_path)
+            if not image_check["ok"]:
+                items.append(_file_error(original_name, "IMAGE_UNREADABLE", "图片无法读取。"))
+                continue
+            items.append(_run_single_image_infer(original_name, upload_path, context))
+        except HTTPException as exc:
+            items.append(_file_error(original_name, _error_code(exc.detail), _error_message(exc.detail)))
+        except Exception as exc:
+            items.append(_file_error(original_name, "INFER_FAILED", str(exc)))
+
+    ok_items = [item for item in items if item.get("success")]
+    failed_items = [item for item in items if not item.get("success")]
+    detection_items = [item for item in ok_items if item.get("has_detections")]
+    return {
+        "success": bool(ok_items),
+        "mode": "folder",
+        "message": f"完成 {len(ok_items)} 张，失败 {len(failed_items)} 张",
+        "total": len(items),
+        "processed": len(ok_items),
+        "failed": len(failed_items),
+        "with_detections": len(detection_items),
+        "elapsed_ms": round((time.perf_counter() - started) * 1000, 2),
+        "items": items,
+    }
+
+
+def _build_infer_context() -> dict[str, Any]:
     model_path = _resolve_default_model()
     if model_path is None:
         _raise_error(
@@ -98,20 +156,34 @@ def infer_image(file: UploadFile = File(...)) -> dict[str, Any]:
             class_check=class_check,
         )
 
+    return {"model_path": model_path, "dataset_meta": dataset_meta, "class_check": class_check}
+
+
+def _save_upload_file(file: UploadFile) -> Path:
+    suffix = Path(file.filename or "").suffix.lower()
+    if suffix not in ALLOWED_EXTENSIONS:
+        _raise_error(
+            400,
+            "UNSUPPORTED_IMAGE_FORMAT",
+            f"不支持的图片格式: {suffix or '(none)'}。请上传 JPG、PNG 或 BMP 图像。",
+            allowed_extensions=sorted(ALLOWED_EXTENSIONS),
+        )
+
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     upload_path = UPLOAD_DIR / f"{uuid4().hex}{suffix}"
     with upload_path.open("wb") as f:
         shutil.copyfileobj(file.file, f)
+    return upload_path
 
-    image_check = _validate_image_readable(upload_path)
-    if not image_check["ok"]:
-        _raise_error(
-            400,
-            "IMAGE_UNREADABLE",
-            "图片无法读取，请确认文件没有损坏，且确实是 JPG/PNG/BMP 图像。",
-            image=image_check,
-        )
 
+def _run_single_image_infer(
+    original_filename: str | None,
+    upload_path: Path,
+    context: dict[str, Any],
+) -> dict[str, Any]:
+    model_path: Path = context["model_path"]
+    dataset_meta: dict[str, Any] = context["dataset_meta"]
+    class_check: dict[str, Any] = context["class_check"]
     frame_payload: dict[str, Any] = {"detections": [], "frame_url": None}
 
     def on_frame(evt: FrameEvent) -> None:
@@ -159,7 +231,7 @@ def infer_image(file: UploadFile = File(...)) -> dict[str, Any]:
         "dataset": dataset_meta,
         "class_contract": class_check,
         "infer": {k: cli_args.get(k) for k in PREDICT_PARAM_KEYS},
-        "original_filename": file.filename,
+        "original_filename": original_filename,
         "uploaded_image_url": _runs_url(upload_path),
         "annotated_image_url": annotated_url,
         "detections": detections,
@@ -167,6 +239,25 @@ def infer_image(file: UploadFile = File(...)) -> dict[str, Any]:
         "elapsed_ms": elapsed_ms,
         "output_dir": str(result.output_dir),
     }
+
+
+def _file_error(filename: str, code: str, message: str) -> dict[str, Any]:
+    return {
+        "success": False,
+        "has_detections": False,
+        "original_filename": filename,
+        "error": {"code": code, "message": message},
+    }
+
+
+def _error_code(detail: Any) -> str:
+    return detail.get("code", "ERROR") if isinstance(detail, dict) else "ERROR"
+
+
+def _error_message(detail: Any) -> str:
+    if isinstance(detail, dict):
+        return str(detail.get("message", detail.get("code", "处理失败")))
+    return str(detail)
 
 
 def _resolve_default_model() -> Path | None:

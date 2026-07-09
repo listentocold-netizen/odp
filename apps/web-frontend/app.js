@@ -1,4 +1,5 @@
-const input = document.getElementById("imageInput");
+const imageInput = document.getElementById("imageInput");
+const folderInput = document.getElementById("folderInput");
 const inferBtn = document.getElementById("inferBtn");
 const message = document.getElementById("message");
 const statusEl = document.getElementById("status");
@@ -10,19 +11,54 @@ const detectionList = document.getElementById("detectionList");
 const modelName = document.getElementById("modelName");
 const inferParams = document.getElementById("inferParams");
 const classNames = document.getElementById("classNames");
+const singleModeBtn = document.getElementById("singleModeBtn");
+const folderModeBtn = document.getElementById("folderModeBtn");
+const dropzone = document.querySelector(".dropzone");
+const dropTitle = document.querySelector(".drop-title");
+const dropSubtitle = document.querySelector(".drop-subtitle");
+const batchSummary = document.getElementById("batchSummary");
+const batchList = document.getElementById("batchList");
 
+let mode = "single";
 let selectedFile = null;
+let selectedFiles = [];
 
 checkHealth();
+setMode("single");
 
-input.addEventListener("change", () => {
-  selectedFile = input.files[0] || null;
+singleModeBtn.addEventListener("click", () => setMode("single"));
+folderModeBtn.addEventListener("click", () => setMode("folder"));
+
+dropzone.addEventListener("click", (event) => {
+  event.preventDefault();
+  openPicker();
+});
+
+dropzone.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    openPicker();
+  }
+});
+
+imageInput.addEventListener("click", (event) => event.stopPropagation());
+folderInput.addEventListener("click", (event) => event.stopPropagation());
+
+function openPicker() {
+  if (mode === "folder") {
+    folderInput.click();
+  } else {
+    imageInput.click();
+  }
+}
+
+imageInput.addEventListener("change", () => {
+  selectedFile = imageInput.files[0] || null;
+  selectedFiles = [];
   inferBtn.disabled = !selectedFile;
   setMessage(selectedFile ? selectedFile.name : "");
-  resultImage.removeAttribute("src");
-  resultImage.parentElement.classList.remove("has-image");
-  elapsed.textContent = "";
-  renderDetections([]);
+  resetResultViews();
+  resetBatchViews();
 
   if (selectedFile) {
     originalPreview.src = URL.createObjectURL(selectedFile);
@@ -30,7 +66,30 @@ input.addEventListener("change", () => {
   }
 });
 
+folderInput.addEventListener("change", () => {
+  selectedFile = null;
+  selectedFiles = Array.from(folderInput.files || []).filter(isSupportedImage);
+  inferBtn.disabled = selectedFiles.length === 0;
+  setMessage(selectedFiles.length ? `已选择 ${selectedFiles.length} 张图片` : "未找到支持的图片");
+  resetResultViews();
+  resetBatchViews();
+
+  if (selectedFiles.length) {
+    originalPreview.src = URL.createObjectURL(selectedFiles[0]);
+    originalPreview.parentElement.classList.add("has-image");
+    batchSummary.textContent = `待检测 ${selectedFiles.length} 张`;
+  }
+});
+
 inferBtn.addEventListener("click", async () => {
+  if (mode === "folder") {
+    await inferFolder();
+  } else {
+    await inferSingle();
+  }
+});
+
+async function inferSingle() {
   if (!selectedFile) return;
   inferBtn.disabled = true;
   setMessage("正在推理...");
@@ -48,19 +107,45 @@ inferBtn.addEventListener("click", async () => {
       throw new Error(formatApiError(data.detail));
     }
 
-    if (data.annotated_image_url) {
-      resultImage.src = `${data.annotated_image_url}?t=${Date.now()}`;
-      resultImage.parentElement.classList.add("has-image");
-    }
-    elapsed.textContent = `${data.elapsed_ms} ms`;
-    renderDetections(data.detections || []);
-    setMessage(data.detections && data.detections.length ? "检测完成" : "未检测到疑似区域");
+    renderPrimaryResult(data);
+    setMessage(data.message || (data.has_detections ? "检测完成" : "未检测到疑似区域"));
   } catch (error) {
     setMessage(error.message, true);
   } finally {
     inferBtn.disabled = !selectedFile;
   }
-});
+}
+
+async function inferFolder() {
+  if (!selectedFiles.length) return;
+  inferBtn.disabled = true;
+  setMessage(`正在批量推理 ${selectedFiles.length} 张图片...`);
+
+  const form = new FormData();
+  selectedFiles.forEach((file) => form.append("files", file, file.webkitRelativePath || file.name));
+
+  try {
+    const response = await fetch("/api/infer/folder", {
+      method: "POST",
+      body: form,
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(formatApiError(data.detail));
+    }
+
+    renderBatchResults(data);
+    const firstSuccess = (data.items || []).find((item) => item.success);
+    if (firstSuccess) {
+      renderPrimaryResult(firstSuccess);
+    }
+    setMessage(data.message || "批量检测完成");
+  } catch (error) {
+    setMessage(error.message, true);
+  } finally {
+    inferBtn.disabled = selectedFiles.length === 0;
+  }
+}
 
 async function checkHealth() {
   try {
@@ -81,6 +166,106 @@ async function checkHealth() {
     statusEl.textContent = "后端未连接";
     statusEl.className = "status bad";
   }
+}
+
+function setMode(nextMode) {
+  mode = nextMode;
+  selectedFile = null;
+  selectedFiles = [];
+  imageInput.value = "";
+  folderInput.value = "";
+  inferBtn.disabled = true;
+  resetResultViews();
+  resetBatchViews();
+
+  singleModeBtn.classList.toggle("active", mode === "single");
+  folderModeBtn.classList.toggle("active", mode === "folder");
+  if (mode === "folder") {
+    dropTitle.textContent = "选择一个图片文件夹";
+    dropSubtitle.textContent = "会检测文件夹内的 JPG、PNG、BMP";
+    inferBtn.textContent = "开始批量检测";
+    setMessage("");
+  } else {
+    dropTitle.textContent = "选择一张超声图片";
+    dropSubtitle.textContent = "支持 JPG、PNG、BMP";
+    inferBtn.textContent = "开始检测";
+    setMessage("");
+  }
+}
+
+function renderPrimaryResult(data) {
+  if (data.uploaded_image_url) {
+    originalPreview.src = `${data.uploaded_image_url}?t=${Date.now()}`;
+    originalPreview.parentElement.classList.add("has-image");
+  }
+  if (data.annotated_image_url) {
+    resultImage.src = `${data.annotated_image_url}?t=${Date.now()}`;
+    resultImage.parentElement.classList.add("has-image");
+  }
+  elapsed.textContent = `${data.elapsed_ms} ms`;
+  renderDetections(data.detections || []);
+}
+
+function renderBatchResults(data) {
+  const items = data.items || [];
+  batchSummary.textContent = `${data.processed}/${data.total} 成功 · ${data.with_detections} 张有结果`;
+  batchList.innerHTML = "";
+
+  if (!items.length) {
+    batchList.className = "batch-list empty";
+    batchList.textContent = "没有可显示的批量结果";
+    return;
+  }
+
+  batchList.className = "batch-list";
+  items.forEach((item, index) => {
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = item.success ? "batch-item" : "batch-item failed";
+    const statusText = item.success
+      ? item.has_detections
+        ? `${item.detections.length} 项`
+        : "未检测到疑似区域"
+      : item.error && item.error.message
+        ? item.error.message
+        : "失败";
+    row.innerHTML = `
+      <span>${index + 1}. ${escapeHtml(item.original_filename || "unknown")}</span>
+      <strong>${escapeHtml(statusText)}</strong>
+    `;
+    row.addEventListener("click", () => {
+      if (item.success) {
+        renderPrimaryResult(item);
+        setMessage(item.message || "已切换结果");
+      } else {
+        setMessage(statusText, true);
+      }
+    });
+    batchList.appendChild(row);
+  });
+}
+
+function resetResultViews() {
+  resultImage.removeAttribute("src");
+  resultImage.parentElement.classList.remove("has-image");
+  originalPreview.removeAttribute("src");
+  originalPreview.parentElement.classList.remove("has-image");
+  elapsed.textContent = "";
+  renderDetections([]);
+}
+
+function resetBatchViews() {
+  batchSummary.textContent = mode === "folder" ? "未选择文件夹" : "单张模式";
+  batchList.className = "batch-list empty";
+  batchList.textContent = mode === "folder"
+    ? "选择文件夹后显示每张图片的检测结果"
+    : "单张模式下不显示批量结果";
+}
+
+function isSupportedImage(file) {
+  return [".jpg", ".jpeg", ".png", ".bmp"].some((suffix) =>
+    file.name.toLowerCase().endsWith(suffix),
+  );
 }
 
 function formatApiError(detail) {

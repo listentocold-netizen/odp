@@ -39,11 +39,16 @@
       <div class="grid">
         <section class="panel uploader">
           <h2>上传图片</h2>
-          <label class="dropzone" for="imageInput">
+          <div class="mode-tabs" role="tablist" aria-label="检测模式">
+            <button id="singleModeBtn" class="mode-tab active" type="button">单张</button>
+            <button id="folderModeBtn" class="mode-tab" type="button">文件夹</button>
+          </div>
+          <div class="dropzone" role="button" tabindex="0">
             <input id="imageInput" type="file" accept=".jpg,.jpeg,.png,.bmp,image/jpeg,image/png,image/bmp">
+            <input id="folderInput" type="file" accept=".jpg,.jpeg,.png,.bmp,image/jpeg,image/png,image/bmp" multiple webkitdirectory directory>
             <span class="drop-title">选择一张超声图片</span>
             <span class="drop-subtitle">支持 JPG、PNG、BMP</span>
-          </label>
+          </div>
           <button id="inferBtn" type="button" disabled>开始检测</button>
           <p id="message" class="message"></p>
         </section>
@@ -75,6 +80,14 @@
             <span id="count" class="metric">0 项</span>
           </div>
           <div id="detectionList" class="list empty">暂无检测结果</div>
+        </section>
+
+        <section class="panel batch-results">
+          <div class="panel-head">
+            <h2>批量结果</h2>
+            <span id="batchSummary" class="metric">未选择文件夹</span>
+          </div>
+          <div id="batchList" class="batch-list empty">选择文件夹后显示每张图片的检测结果</div>
         </section>
       </div>
     </section>
