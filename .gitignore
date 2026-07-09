@@ -92,3 +92,5 @@ temp/
 # Temporary local test images
 /fbf*.jpg
 apps/platform/src/od_platform/tests/**/LXGWWenKai-Bold.ttf
+
+test_TN5000/

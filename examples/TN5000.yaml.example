@@ -1,0 +1,25 @@
+path: C:\Users\pc\ODPlatform\data\processed\TN5000
+train: train/images
+val: val/images
+test: test/images
+names:
+  0: '0'
+  1: '1'
+nc: 2
+odp_meta:
+  schema_version: 1
+  dataset_name: TN5000
+  source_format: pascal_voc
+  task: detect
+  split:
+    strategy: random
+    random_state: 1210
+    rates:
+      train: 0.8
+      val: 0.1
+      test: 0.1
+    counts:
+      train: 4000
+      val: 500
+      test: 500
+      total: 5000

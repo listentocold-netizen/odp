@@ -1,0 +1,18 @@
+
+visualization:
+  enabled: true
+  use_label_mapping: true
+
+  label_mapping:
+    "0": 良性肿瘤 BN
+    "1": 恶性肿瘤 MN
+
+  color_mapping:
+    "0": [0, 255, 0]
+    "1": [0, 0, 255]
+
+  default_color: [0, 255, 0]
+
+  style:
+    # text_scale: 0.8
+    # box_thickness: 2

@@ -12,10 +12,29 @@
       <div class="topbar">
         <div>
           <p class="eyebrow">ODPlatform · TN5000</p>
-          <h1>超声图像检测</h1>
+          <h1>超声肿瘤检测</h1>
         </div>
         <div id="status" class="status">模型状态检查中</div>
       </div>
+
+      <section class="info-strip">
+        <div>
+          <span class="label">当前模型</span>
+          <strong id="modelName">-</strong>
+        </div>
+        <div>
+          <span class="label">推理参数</span>
+          <strong id="inferParams">-</strong>
+        </div>
+        <div>
+          <span class="label">类别</span>
+          <strong id="classNames">-</strong>
+        </div>
+      </section>
+
+      <p class="disclaimer">
+        模型输出仅用于项目演示和算法实验，不作为医学诊断依据。
+      </p>
 
       <div class="grid">
         <section class="panel uploader">
@@ -63,4 +82,3 @@
   <script src="/static/app.js"></script>
 </body>
 </html>
-

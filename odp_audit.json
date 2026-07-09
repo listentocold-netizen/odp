@@ -1,0 +1,385 @@
+{
+  "mode": "infer",
+  "config": {
+    "config_class": "YOLOInferConfig",
+    "config_module": "od_platform.runtime_config.infer",
+    "frozen_at": "2026-07-08T16:15:08",
+    "values": {
+      "model": "train-20260706-210543-yolo11n-last.pt",
+      "data": null,
+      "batch": 1,
+      "imgsz": 640,
+      "workers": 8,
+      "cache": false,
+      "rect": false,
+      "device": null,
+      "amp": true,
+      "project": null,
+      "name": null,
+      "exist_ok": false,
+      "save": false,
+      "verbose": true,
+      "seed": 0,
+      "deterministic": true,
+      "task": "detect",
+      "experiment_name": null,
+      "source": "output_720P.mp4",
+      "conf": 0.25,
+      "iou": 0.7,
+      "max_det": 300,
+      "classes": null,
+      "agnostic_nms": false,
+      "augment": false,
+      "vid_stride": 1,
+      "stream": false,
+      "stream_buffer": false,
+      "save_txt": false,
+      "save_conf": false,
+      "save_crop": false,
+      "save_frames": false,
+      "show": true,
+      "show_labels": true,
+      "show_conf": true,
+      "show_boxes": true,
+      "line_width": null,
+      "retina_masks": false,
+      "visualize": false,
+      "embed": null
+    }
+  },
+  "merger": {
+    "fields": {
+      "batch": {
+        "value": 1,
+        "source": "CLI",
+        "chain": [
+          "1(CLI)",
+          "16(YAML)",
+          "16(DEFAULT)"
+        ]
+      },
+      "imgsz": {
+        "value": 640,
+        "source": "YAML",
+        "chain": [
+          "640(YAML)",
+          "640(DEFAULT)"
+        ]
+      },
+      "workers": {
+        "value": 8,
+        "source": "YAML",
+        "chain": [
+          "8(YAML)",
+          "8(DEFAULT)"
+        ]
+      },
+      "cache": {
+        "value": false,
+        "source": "YAML",
+        "chain": [
+          "False(YAML)",
+          "False(DEFAULT)"
+        ]
+      },
+      "rect": {
+        "value": false,
+        "source": "YAML",
+        "chain": [
+          "False(YAML)",
+          "False(DEFAULT)"
+        ]
+      },
+      "amp": {
+        "value": true,
+        "source": "YAML",
+        "chain": [
+          "True(YAML)",
+          "True(DEFAULT)"
+        ]
+      },
+      "exist_ok": {
+        "value": false,
+        "source": "YAML",
+        "chain": [
+          "False(YAML)",
+          "False(DEFAULT)"
+        ]
+      },
+      "save": {
+        "value": false,
+        "source": "CLI",
+        "chain": [
+          "False(CLI)",
+          "True(YAML)",
+          "True(DEFAULT)"
+        ]
+      },
+      "verbose": {
+        "value": true,
+        "source": "YAML",
+        "chain": [
+          "True(YAML)",
+          "True(DEFAULT)"
+        ]
+      },
+      "seed": {
+        "value": 0,
+        "source": "YAML",
+        "chain": [
+          "0(YAML)",
+          "0(DEFAULT)"
+        ]
+      },
+      "deterministic": {
+        "value": true,
+        "source": "YAML",
+        "chain": [
+          "True(YAML)",
+          "True(DEFAULT)"
+        ]
+      },
+      "task": {
+        "value": "detect",
+        "source": "YAML",
+        "chain": [
+          "detect(YAML)",
+          "detect(DEFAULT)"
+        ]
+      },
+      "conf": {
+        "value": 0.25,
+        "source": "YAML",
+        "chain": [
+          "0.25(YAML)",
+          "0.25(DEFAULT)"
+        ]
+      },
+      "iou": {
+        "value": 0.7,
+        "source": "YAML",
+        "chain": [
+          "0.7(YAML)",
+          "0.7(DEFAULT)"
+        ]
+      },
+      "max_det": {
+        "value": 300,
+        "source": "YAML",
+        "chain": [
+          "300(YAML)",
+          "300(DEFAULT)"
+        ]
+      },
+      "agnostic_nms": {
+        "value": false,
+        "source": "YAML",
+        "chain": [
+          "False(YAML)",
+          "False(DEFAULT)"
+        ]
+      },
+      "augment": {
+        "value": false,
+        "source": "YAML",
+        "chain": [
+          "False(YAML)",
+          "False(DEFAULT)"
+        ]
+      },
+      "vid_stride": {
+        "value": 1,
+        "source": "YAML",
+        "chain": [
+          "1(YAML)",
+          "1(DEFAULT)"
+        ]
+      },
+      "stream": {
+        "value": false,
+        "source": "YAML",
+        "chain": [
+          "False(YAML)",
+          "False(DEFAULT)"
+        ]
+      },
+      "stream_buffer": {
+        "value": false,
+        "source": "YAML",
+        "chain": [
+          "False(YAML)",
+          "False(DEFAULT)"
+        ]
+      },
+      "save_txt": {
+        "value": false,
+        "source": "YAML",
+        "chain": [
+          "False(YAML)",
+          "False(DEFAULT)"
+        ]
+      },
+      "save_conf": {
+        "value": false,
+        "source": "YAML",
+        "chain": [
+          "False(YAML)",
+          "False(DEFAULT)"
+        ]
+      },
+      "save_crop": {
+        "value": false,
+        "source": "YAML",
+        "chain": [
+          "False(YAML)",
+          "False(DEFAULT)"
+        ]
+      },
+      "save_frames": {
+        "value": false,
+        "source": "YAML",
+        "chain": [
+          "False(YAML)",
+          "False(DEFAULT)"
+        ]
+      },
+      "show": {
+        "value": true,
+        "source": "CLI",
+        "chain": [
+          "True(CLI)",
+          "False(YAML)",
+          "False(DEFAULT)"
+        ]
+      },
+      "show_labels": {
+        "value": true,
+        "source": "YAML",
+        "chain": [
+          "True(YAML)",
+          "True(DEFAULT)"
+        ]
+      },
+      "show_conf": {
+        "value": true,
+        "source": "YAML",
+        "chain": [
+          "True(YAML)",
+          "True(DEFAULT)"
+        ]
+      },
+      "show_boxes": {
+        "value": true,
+        "source": "YAML",
+        "chain": [
+          "True(YAML)",
+          "True(DEFAULT)"
+        ]
+      },
+      "retina_masks": {
+        "value": false,
+        "source": "YAML",
+        "chain": [
+          "False(YAML)",
+          "False(DEFAULT)"
+        ]
+      },
+      "visualize": {
+        "value": false,
+        "source": "YAML",
+        "chain": [
+          "False(YAML)",
+          "False(DEFAULT)"
+        ]
+      },
+      "source": {
+        "value": "output_720P.mp4",
+        "source": "CLI",
+        "chain": [
+          "output_720P.mp4(CLI)"
+        ]
+      },
+      "model": {
+        "value": "train-20260706-210543-yolo11n-last.pt",
+        "source": "CLI",
+        "chain": [
+          "train-20260706-210543-yolo11n-last.pt(CLI)"
+        ]
+      }
+    },
+    "overridden": [
+      "task",
+      "batch",
+      "imgsz",
+      "workers",
+      "cache",
+      "rect",
+      "amp",
+      "exist_ok",
+      "save",
+      "verbose",
+      "seed",
+      "deterministic",
+      "conf",
+      "iou",
+      "max_det",
+      "agnostic_nms",
+      "augment",
+      "vid_stride",
+      "stream",
+      "stream_buffer",
+      "save_txt",
+      "save_conf",
+      "save_crop",
+      "save_frames",
+      "show",
+      "show_labels",
+      "show_conf",
+      "show_boxes",
+      "retina_masks",
+      "visualize"
+    ]
+  },
+  "pipeline": {
+    "viz_enabled": true,
+    "use_label_mapping": true,
+    "label_mapping_n": 4,
+    "color_mapping_n": 4,
+    "default_color": [
+      0,
+      255,
+      0
+    ],
+    "font_path": null,
+    "camera": {
+      "width": 1280,
+      "height": 720,
+      "fps": 30,
+      "backend": "msmf"
+    },
+    "style_overrides_n": 0
+  },
+  "stats": {
+    "frames": 0,
+    "detections": 0,
+    "per_class": {},
+    "infer_time_sec": 0.0,
+    "avg_fps": 0.0,
+    "avg_latency_ms": 0.0,
+    "fps": {
+      "capture": 0.0,
+      "infer": 0.0,
+      "render": 0.0,
+      "loop": 0.0,
+      "current": 0.0
+    },
+    "speed_ms": {}
+  },
+  "result_summary": {
+    "output_dir": "C:\\Users\\pc\\ODPlatform\\runs\\detect_infer\\predict",
+    "saved": false,
+    "beautified": true,
+    "infer_time_sec": 0.135681,
+    "log_path": "C:\\Users\\pc\\ODPlatform\\logs\\infer\\predict_20260708-161508-71170_train-20260706-210543-yolo11n-last.log"
+  }
+}

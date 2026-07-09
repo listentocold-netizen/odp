@@ -77,6 +77,41 @@ h2 {
   color: var(--danger);
 }
 
+.info-strip {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 10px;
+}
+
+.info-strip div {
+  min-width: 0;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.info-strip .label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.info-strip strong {
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.disclaimer {
+  margin: -8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
 .grid {
   display: grid;
   grid-template-columns: 300px 1fr 1fr;
@@ -230,6 +265,10 @@ button:disabled {
     grid-template-columns: 1fr;
   }
 
+  .info-strip {
+    grid-template-columns: 1fr;
+  }
+
   .detections {
     grid-column: auto;
   }
@@ -243,4 +282,3 @@ button:disabled {
     min-height: 300px;
   }
 }
-
